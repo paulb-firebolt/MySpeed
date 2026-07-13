@@ -68,8 +68,16 @@ let buildPath = path.join(process.cwd(), 'build');
 let buildExists = fs.existsSync(buildPath);
 
 if (buildExists) {
-    app.use(express.static(buildPath));
-    app.get('*all', (req, res) => res.sendFile(path.join(buildPath, 'index.html')));
+    app.use(express.static(buildPath, {
+        setHeaders: (res, filePath) => {
+            res.setHeader('Cache-Control', path.basename(filePath) === 'index.html'
+                ? 'no-cache' : 'public, max-age=31536000, immutable');
+        }
+    }));
+    app.get('*all', (req, res) => {
+        res.setHeader('Cache-Control', 'no-cache');
+        res.sendFile(path.join(buildPath, 'index.html'));
+    });
 } else if (embeddedClient) {
     app.use(embeddedClient.createEmbeddedMiddleware());
     app.get('*all', embeddedClient.createEmbeddedFallback());

@@ -13,7 +13,7 @@ logger.error = (msg, options) => {
 export default defineConfig({
     customLogger: logger,
     plugins: [
-        VitePWA({injectRegister: "auto", manifest: false}),
+        VitePWA({injectRegister: "auto", manifest: false, registerType: "autoUpdate"}),
         react()
     ],
     build: {
